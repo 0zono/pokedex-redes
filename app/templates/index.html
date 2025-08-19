@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokédex</title>
+    <style>
+        /* --- Estilos Gerais --- */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #e74c3c; /* Vermelho Pokédex */
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- Cabeçalho e Título --- */
+        header {
+            background-color: #c0392b;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            border: 5px solid #2c3e50;
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            color: #ecf0f1;
+            margin: 0;
+            text-shadow: 3px 3px 0 #2c3e50;
+        }
+
+        /* --- Controles (Busca e Botão de Adicionar) --- */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 20px;
+        }
+
+        #searchInput {
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #bdc3c7;
+            font-size: 16px;
+            width: 60%;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .btn-add {
+            background-color: #2ecc71; /* Verde */
+            color: white;
+        }
+
+        .btn-add:hover {
+            background-color: #27ae60;
+        }
+
+        /* --- Formulário de Adicionar Pokémon (Modal) --- */
+        #form-container {
+            display: none; /* Escondido por padrão */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        form {
+            background-color: #f1f1f1;
+            padding: 25px;
+            border-radius: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        form input, form textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        form .full-width {
+            grid-column: 1 / -1;
+        }
+
+        form button {
+            grid-column: 1 / -1;
+            background-color: #3498db; /* Azul */
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        form button:hover {
+            background-color: #2980b9;
+        }
+
+        /* --- Lista de Pokémon --- */
+        #pokedex {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .pokemon-card {
+            background-color: #f9f9f9;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 3px solid #bdc3c7;
+        }
+
+        .pokemon-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        
+        .pokemon-card a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .pokemon-card h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.5em;
+            color: #c0392b;
+        }
+
+        .pokemon-card img {
+            max-width: 150px;
+            height: 150px;
+            object-fit: contain;
+            background-color: #ecf0f1;
+            border-radius: 50%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 3px solid #bdc3c7;
+        }
+
+        .pokemon-card p {
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+        
+        .pokemon-card .types {
+            margin-top: 10px;
+        }
+
+        .pokemon-card .type-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            margin: 0 5px;
+            text-transform: uppercase;
+            font-size: 0.8em;
+        }
+        
+        /* Cores para tipos comuns */
+        .type-água { background-color: #6890F0; }
+        .type-fogo { background-color: #F08030; }
+        .type-planta { background-color: #78C850; }
+        .type-elétrico { background-color: #F8D030; }
+        .type-gelo { background-color: #98D8D8; }
+        .type-lutador { background-color: #C03028; }
+        .type-veneno { background-color: #A040A0; }
+        .type-terra { background-color: #E0C068; }
+        .type-voador { background-color: #A890F0; }
+        .type-psíquico { background-color: #F85888; }
+        .type-inseto { background-color: #A8B820; }
+        .type-pedra { background-color: #B8A038; }
+        .type-fantasma { background-color: #705898; }
+        .type-dragão { background-color: #7038F8; }
+        .type-aço { background-color: #B8B8D0; }
+        .type-normal { background-color: #A8A878; }
+        .type-fada { background-color: #EE99AC; }
+        .type-sombrio { background-color: #705848; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Poké docker</h1>
+    </header>
+    
+    <div class="controls">
+        <input type="text" id="searchInput" onkeyup="filterPokemon()" placeholder="Buscar por nome ou número...">
+        <button id="addBtn" class="btn btn-add">Registrar Novo Pokémon</button>
+    </div>
+
+    <!-- Formulário Modal -->
+    <div id="form-container">
+        <form method="POST" action="/adicionar">
+            <h2 class="full-width" style="text-align:center; margin-bottom: 10px;">Registrar Novo Pokémon</h2>
+            <input type="text" name="nome" placeholder="Nome" required>
+            <input type="number" name="geracao" placeholder="Geração">
+            <input type="number" step="0.01" name="altura" placeholder="Altura (m)">
+            <input type="number" step="0.01" name="peso" placeholder="Peso (kg)">
+            <input class="full-width" type="text" name="tipos" placeholder="Tipos (ex: Água,Gelo)" required>
+            <input class="full-width" type="text" name="habilidades" placeholder="Habilidades (separadas por vírgula)">
+            <textarea class="full-width" name="descricao" placeholder="Descrição"></textarea>
+            <input class="full-width" type="text" name="imagem_url" placeholder="URL da imagem">
+            <button type="submit">Registrar Pokémon</button>
+        </form>
+    </div>
+
+    <div id="pokedex">
+        {% for p in pokemons %}
+        <div class="pokemon-card">
+            <!-- INÍCIO DA ALTERAÇÃO: Adicionada a tag de link envolvendo todo o conteúdo -->
+            <a href="/pokemon/{{ p[0] }}">
+                <img src="{{ p[8] or 'https://placehold.co/150x150/ecf0f1/c0392b?text=?' }}" alt="{{ p[1] }}" onerror="this.onerror=null;this.src='https://placehold.co/150x150/ecf0f1/c0392b?text=?';">
+                <h2>#{{ "%03d"|format(p[0]) }} - {{ p[1] }}</h2>
+                <div class="types">
+                    {% for type in p[3].split(',') %}
+                        <span class="type-badge type-{{ type.strip()|lower }}">{{ type.strip() }}</span>
+                    {% endfor %}
+                </div>
+                <p><strong>Altura:</strong> {{ p[4] or 'N/A' }} m | <strong>Peso:</strong> {{ p[5] or 'N/A' }} kg</p>
+                <p><strong>Geração:</strong> {{ p[6] or 'N/A' }}</p>
+                <p><strong>Habilidades:</strong> {{ p[7] or 'N/A' }}</p>
+                <p><strong>Descrição:</strong> {{ p[2] or 'Nenhuma descrição disponível.' }}</p>
+            </a>
+            <!-- FIM DA ALTERAÇÃO -->
+        </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        // --- Lógica para o Modal do Formulário ---
+        const formContainer = document.getElementById('form-container');
+        const addBtn = document.getElementById('addBtn');
+
+        addBtn.onclick = function() {
+            formContainer.style.display = 'flex';
+        }
+
+        // Fecha o modal se o usuário clicar fora do formulário
+        window.onclick = function(event) {
+            if (event.target == formContainer) {
+                formContainer.style.display = 'none';
+            }
+        }
+
+        // --- Lógica para a Barra de Busca ---
+        function filterPokemon() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const pokedex = document.getElementById('pokedex');
+            const cards = pokedex.getElementsByClassName('pokemon-card');
+
+            for (let i = 0; i < cards.length; i++) {
+                let h2 = cards[i].getElementsByTagName("h2")[0];
+                if (h2) {
+                    let txtValue = h2.textContent || h2.innerText;
+                    if (txtValue.toLowerCase().indexOf(filter) > -1) {
+                        cards[i].style.display = "";
+                    } else {
+                        cards[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>

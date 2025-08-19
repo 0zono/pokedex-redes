@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- O título da página será o nome do Pokémon -->
+    <title>Detalhes de {{ pokemon[1] }}</title>
+    <style>
+        /* --- Estilos Gerais e Fontes (Consistente com a página principal) --- */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #e74c3c; /* Vermelho Pokédex */
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* --- Container Principal --- */
+        .detail-container {
+            background-color: #f9f9f9;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            border: 5px solid #2c3e50;
+            text-align: center;
+        }
+
+        /* --- Título (Nome e Número) --- */
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            color: #c0392b;
+            margin: 0 0 20px 0;
+            text-shadow: 2px 2px 0 #aaa;
+        }
+
+        /* --- Imagem do Pokémon --- */
+        .pokemon-image {
+            width: 250px;
+            height: 250px;
+            object-fit: contain;
+            background-color: #ecf0f1;
+            border-radius: 50%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 5px solid #bdc3c7;
+        }
+
+        /* --- Seção de Tipos --- */
+        .types {
+            margin-bottom: 20px;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+            margin: 0 5px;
+            text-transform: uppercase;
+            font-size: 1em;
+        }
+        
+        /* Cores para tipos (mesmas da página principal) */
+        .type-água { background-color: #6890F0; }
+        .type-fogo { background-color: #F08030; }
+        .type-planta { background-color: #78C850; }
+        .type-elétrico { background-color: #F8D030; }
+        .type-gelo { background-color: #98D8D8; }
+        .type-lutador { background-color: #C03028; }
+        .type-veneno { background-color: #A040A0; }
+        .type-terra { background-color: #E0C068; }
+        .type-voador { background-color: #A890F0; }
+        .type-psíquico { background-color: #F85888; }
+        .type-inseto { background-color: #A8B820; }
+        .type-pedra { background-color: #B8A038; }
+        .type-fantasma { background-color: #705898; }
+        .type-dragão { background-color: #7038F8; }
+        .type-aço { background-color: #B8B8D0; }
+        .type-normal { background-color: #A8A878; }
+        .type-fada { background-color: #EE99AC; }
+        .type-sombrio { background-color: #705848; }
+
+        /* --- Seção de Informações --- */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .info-grid p {
+            background-color: #ecf0f1;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 0;
+        }
+
+        /* --- Descrição --- */
+        .description {
+            text-align: justify;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        
+        /* --- Container para os botões --- */
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px; /* Espaço entre os botões */
+        }
+
+        /* --- Estilo Base para Botões --- */
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Roboto', sans-serif;
+            text-decoration: none;
+            font-size: 1em;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* --- Botão de Voltar --- */
+        .back-button {
+            background-color: #3498db; /* Azul */
+        }
+
+        .back-button:hover {
+            background-color: #2980b9;
+        }
+
+        /* --- Botão de Apagar --- */
+        .delete-button {
+            background-color: #e74c3c; /* Vermelho */
+        }
+        
+        .delete-button:hover {
+            background-color: #c0392b;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="detail-container">
+        <!-- Usa a variável 'pokemon' passada pelo Flask -->
+        <h1>#{{ "%03d"|format(pokemon[0]) }} - {{ pokemon[1] }}</h1>
+
+        <img class="pokemon-image" src="{{ pokemon[8] or 'https://placehold.co/250x250/ecf0f1/c0392b?text=?' }}" alt="Imagem de {{ pokemon[1] }}" onerror="this.onerror=null;this.src='https://placehold.co/250x250/ecf0f1/c0392b?text=?';">
+
+        <div class="types">
+            {% for type in pokemon[3].split(',') %}
+                <span class="type-badge type-{{ type.strip()|lower }}">{{ type.strip() }}</span>
+            {% endfor %}
+        </div>
+
+        <p class="description">{{ pokemon[2] or 'Nenhuma descrição disponível para este Pokémon.' }}</p>
+
+        <div class="info-grid">
+            <p><strong>Altura:</strong> {{ pokemon[4] or 'N/A' }} m</p>
+            <p><strong>Peso:</strong> {{ pokemon[5] or 'N/A' }} kg</p>
+            <p><strong>Geração:</strong> {{ pokemon[6] or 'N/A' }}</p>
+            <p><strong>Habilidades:</strong> {{ pokemon[7] or 'N/A' }}</p>
+        </div>
+
+        <!-- INÍCIO DA ALTERAÇÃO -->
+        <div class="button-container">
+            <a href="/" class="btn back-button">Voltar para a Pokédex</a>
+            <!-- O ID do Pokémon é passado para a função JS -->
+            <button onclick="deletePokemon({{ pokemon[0] }})" class="btn delete-button">Apagar Entrada</button>
+        </div>
+        <!-- FIM DA ALTERAÇÃO -->
+    </div>
+
+    <!-- INÍCIO DO SCRIPT -->
+    <script>
+        function deletePokemon(id) {
+            // Pede confirmação ao usuário antes de apagar
+            if (confirm('Tem certeza que deseja apagar este Pokémon? Esta ação não pode ser desfeita.')) {
+                // Usa a API Fetch para enviar uma requisição DELETE
+                fetch(`/pokemon/${id}`, {
+                    method: 'DELETE',
+                })
+                .then(response => response.json()) // Converte a resposta para JSON
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message); // Exibe a mensagem de sucesso
+                        window.location.href = '/'; // Redireciona para a página inicial
+                    } else {
+                        // Exibe a mensagem de erro se a exclusão falhar
+                        alert('Erro: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    // Trata erros de rede ou outros problemas com a requisição
+                    console.error('Erro ao deletar Pokémon:', error);
+                    alert('Ocorreu um erro ao tentar apagar o Pokémon.');
+                });
+            }
+        }
+    </script>
+    <!-- FIM DO SCRIPT -->
+
+</body>
+</html>
